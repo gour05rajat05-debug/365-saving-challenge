@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14532d">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>365 Days Saving Challenge</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17231b;font-family:system-ui,-apple-system,sans-serif}
@@ -71,4 +73,5 @@ month.onchange=draw;
 document.getElementById("today").onclick=()=>{let now=new Date(),i=now.getMonth(),d=now.getDate();month.value=i;let n=starts[i]+d;completed.add(n);draw();update()};
 document.getElementById("reset").onclick=()=>{if(confirm("Kya aap poora tracker reset karna chahte hain?")){completed.clear();draw();update()}};
 month.value=String(new Date().getMonth());draw();update();
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js")); }
 </script></body></html>
