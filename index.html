@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>365 Days Saving Challenge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#17231b;font-family:system-ui,-apple-system,sans-serif}
+main{max-width:520px;margin:auto;padding:18px 14px 30px}.hero{background:linear-gradient(135deg,#14532d,#16a34a);color:white;border-radius:22px;padding:22px;box-shadow:0 8px 25px #14532d22}
+h1{font-size:22px;margin:0 0 8px}.big{font-size:36px;font-weight:800;margin:8px 0}.muted{opacity:.8;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stat{background:#ffffff20;border-radius:13px;padding:11px}.stat b{display:block;font-size:19px;margin-top:4px}
+.panel{background:white;border-radius:18px;padding:16px;margin-top:14px;box-shadow:0 3px 14px #1020150c}
+label{font-weight:650;font-size:14px}select,button{font:inherit;border:0;border-radius:11px;padding:11px}select{background:#f0f4f1;width:100%;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:13px}.day{border:0;background:#f0f3f1;color:#26352a;padding:8px 1px;border-radius:10px;min-height:54px;font-size:12px;cursor:pointer}.day strong{display:block;font-size:14px}.day.done{background:#dcfce7;color:#166534;outline:1px solid #86efac}
+.progress{height:9px;background:#e4e9e5;border-radius:20px;overflow:hidden;margin-top:9px}.bar{height:100%;background:#16a34a;width:0}
+.actions{display:flex;gap:8px;margin-top:13px}.actions button{flex:1;background:#e9f4ec;color:#14532d;font-weight:650}.hint{font-size:12px;color:#637166;line-height:1.5}
+</style>
+</head>
+<body><main>
+<section class="hero">
+<h1>💰 365 Days Saving Challenge</h1>
+<div class="muted">Har din us din ke barabar rupaye jama karo</div>
+<div class="big" id="saved">₹0</div><div class="muted">Total jama kiye</div>
+<div class="stats">
+<div class="stat"><span class="muted">Progress</span><b id="progressText">0 / 365</b></div>
+<div class="stat"><span class="muted">Target baki</span><b id="remaining">₹66,795</b></div>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+<section class="panel">
+<label for="month">Mahina chunein</label>
+<select id="month"></select>
+<div class="grid" id="calendar"></div>
+<div class="hint" style="margin-top:12px">Jis din ki rakam jama kar dein, us box par tap karein. Green box ka matlab payment complete.</div>
+<div class="actions"><button id="today">Aaj ka din tick karein</button><button id="reset">Reset</button></div>
+</section>
+<section class="panel">
+<b>365 din ka target: ₹66,795</b>
+<p class="hint">Data isi browser mein save hota hai. Browser ka data clear karne par tracker reset ho sakta hai.</p>
+</section>
+</main>
+<script>
+const months=[["January",31],["February",28],["March",31],["April",30],["May",31],["June",30],["July",31],["August",31],["September",30],["October",31],["November",30],["December",31]];
+const starts=months.map((m,i)=>months.slice(0,i).reduce((a,x)=>a+x[1],0));
+let completed=new Set(JSON.parse(localStorage.getItem("saving365")||"[]"));
+const month=document.getElementById("month"),calendar=document.getElementById("calendar");
+months.forEach((m,i)=>{let o=document.createElement("option");o.value=i;o.textContent=m[0];month.appendChild(o)});
+function money(n){return "₹"+n.toLocaleString("en-IN")}
+function update(){
+ let total=[...completed].reduce((a,d)=>a+d,0);
+ document.getElementById("saved").textContent=money(total);
+ document.getElementById("progressText").textContent=completed.size+" / 365";
+ document.getElementById("remaining").textContent=money(66795-total);
+ document.getElementById("bar").style.width=(completed.size/365*100)+"%";
+ localStorage.setItem("saving365",JSON.stringify([...completed]));
+}
+function draw(){
+ calendar.innerHTML="";
+ ["S","M","T","W","T","F","S"].forEach(x=>{let e=document.createElement("div");e.textContent=x;e.style.textAlign="center";e.style.fontSize="11px";e.style.color="#718075";calendar.appendChild(e)});
+ let i=+month.value;
+ for(let d=1;d<=months[i][1];d++){
+  let n=starts[i]+d,b=document.createElement("button");
+  b.className="day"+(completed.has(n)?" done":"");
+  b.innerHTML="<strong>"+d+"</strong>"+(completed.has(n)?"✓":money(n));
+  b.onclick=()=>{completed.has(n)?completed.delete(n):completed.add(n);draw();update()};
+  calendar.appendChild(b);
+ }
+}
+month.onchange=draw;
+document.getElementById("today").onclick=()=>{let now=new Date(),i=now.getMonth(),d=now.getDate();month.value=i;let n=starts[i]+d;completed.add(n);draw();update()};
+document.getElementById("reset").onclick=()=>{if(confirm("Kya aap poora tracker reset karna chahte hain?")){completed.clear();draw();update()}};
+month.value=String(new Date().getMonth());draw();update();
+</script></body></html>
